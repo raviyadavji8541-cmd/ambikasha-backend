@@ -37,3 +37,18 @@ router.get('/dashboard-stats', async (req, res) => {
 });
 
 module.exports = router;
+const { exec } = require('child_process');
+
+// External Cron Trigger API Endpoint
+router.get('/run-settlement', (req, res) => {
+    console.log('🌙 External Cron Triggered! Starting Daily Profit Settlement...');
+
+    exec('node settlement-engine.js', (error, stdout, stderr) => {
+        if (error) {
+            console.error(`❌ Cron Execution Error: ${error.message}`);
+            return res.status(500).json({ error: error.message });
+        }
+        console.log(`✅ Settlement Output:\n${stdout}`);
+        res.json({ message: 'Settlement completed successfully!', output: stdout });
+    });
+});
